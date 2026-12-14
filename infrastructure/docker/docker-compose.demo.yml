@@ -1,0 +1,14 @@
+# Demo / Local Development Docker Compose Override
+# Usage:
+#   docker compose -f docker-compose.yml -f infrastructure/docker/docker-compose.demo.yml up -d postgres
+#   (Then run backend and frontend locally with hot reload, or omit service name to run all in containers)
+
+services:
+  postgres:
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+
+  backend:
+    environment:
+      APP_ENV: demo
+      LOG_LEVEL: DEBUG

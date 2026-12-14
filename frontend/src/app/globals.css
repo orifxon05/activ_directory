@@ -1,0 +1,73 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root,
+  .dark {
+    /* Midnight Navy Blue Enterprise SaaS Palette */
+    --background: 223 58% 6%;
+    --foreground: 214 32% 94%;
+
+    --card: 222 51% 10%;
+    --card-foreground: 214 32% 94%;
+
+    --popover: 222 52% 11%;
+    --popover-foreground: 214 32% 94%;
+
+    --primary: 204 91% 56%;
+    --primary-foreground: 223 65% 8%;
+
+    --secondary: 221 44% 16%;
+    --secondary-foreground: 214 32% 91%;
+
+    --muted: 222 40% 14%;
+    --muted-foreground: 215 22% 65%;
+
+    --accent: 217 50% 19%;
+    --accent-foreground: 210 40% 96%;
+
+    --destructive: 0 74% 56%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 221 42% 20%;
+    --input: 221 42% 20%;
+    --ring: 204 91% 56%;
+
+    --radius: 0.625rem;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html,
+  body {
+    @apply bg-background text-foreground antialiased;
+    color-scheme: dark;
+  }
+}
+
+/* Subtle enterprise midnight grid backdrop */
+.bg-midnight-grid {
+  background-image:
+    radial-gradient(
+      circle at 18% 0%,
+      rgba(56, 189, 248, 0.09),
+      transparent 42%
+    ),
+    radial-gradient(
+      circle at 88% 12%,
+      rgba(37, 99, 235, 0.1),
+      transparent 38%
+    ),
+    linear-gradient(to right, rgba(30, 47, 92, 0.22) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(30, 47, 92, 0.22) 1px, transparent 1px);
+  background-size:
+    100% 100%,
+    100% 100%,
+    48px 48px,
+    48px 48px;
+}

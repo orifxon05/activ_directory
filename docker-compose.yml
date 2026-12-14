@@ -1,0 +1,118 @@
+﻿name: oriftech-ad-manager
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: oriftech-ad-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-oriftech_ad_manager}
+      POSTGRES_USER: ${POSTGRES_USER:-oriftech_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - oriftech_pgdata:/var/lib/postgresql/data
+      - ./infrastructure/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${POSTGRES_USER:-oriftech_admin} -d ${POSTGRES_DB:-oriftech_ad_manager}",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - oriftech_net
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: oriftech-ad-backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      APP_ENV: ${APP_ENV:-demo}
+      APP_SECRET_KEY: ${APP_SECRET_KEY:?APP_SECRET_KEY must be set in .env}
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-oriftech_admin}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-oriftech_ad_manager}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
+      AD_ENABLED: ${AD_ENABLED:-false}
+      AD_MODE: ${AD_MODE:-demo}
+      AD_SERVER: ${AD_SERVER:-}
+      AD_DOMAIN: ${AD_DOMAIN:-}
+      AD_BIND_USER: ${AD_BIND_USER:-}
+      AD_SERVER_URL: ${AD_SERVER_URL:-}
+      AD_PORT: ${AD_PORT:-636}
+      AD_USE_SSL: ${AD_USE_SSL:-true}
+      AD_VERIFY_SSL: ${AD_VERIFY_SSL:-true}
+      AD_CA_CERT_PATH: ${AD_CA_CERT_PATH:-}
+      AD_BASE_DN: ${AD_BASE_DN:-}
+      AD_BIND_DN: ${AD_BIND_DN:-}
+      AD_BIND_PASSWORD: ${AD_BIND_PASSWORD:-}
+      AD_TIMEOUT_SECONDS: ${AD_TIMEOUT_SECONDS:-10}
+    ports:
+      - "${BACKEND_PORT:-8000}:8000"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health/live', timeout=3)",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    networks:
+      - oriftech_net
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_APP_NAME: ${NEXT_PUBLIC_APP_NAME:-ORIFTECH AD Manager}
+        NEXT_PUBLIC_APP_ENV: ${NEXT_PUBLIC_APP_ENV:-demo}
+        NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-http://localhost:8000}
+    container_name: oriftech-ad-frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      NEXT_PUBLIC_APP_NAME: ${NEXT_PUBLIC_APP_NAME:-ORIFTECH AD Manager}
+      NEXT_PUBLIC_APP_ENV: ${NEXT_PUBLIC_APP_ENV:-demo}
+      NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-http://localhost:8000}
+      BACKEND_INTERNAL_URL: ${BACKEND_INTERNAL_URL:-http://backend:8000}
+    ports:
+      - "${FRONTEND_PORT:-3000}:3000"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/api/health').then((r) => { if (!r.ok) process.exit(1); }).catch(() => process.exit(1))",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    networks:
+      - oriftech_net
+
+volumes:
+  oriftech_pgdata:
+    driver: local
+
+networks:
+  oriftech_net:
+    driver: bridge
+

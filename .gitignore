@@ -1,0 +1,81 @@
+
+# ==========================================
+# ORIFTECH AD Manager - Git Ignore
+# ==========================================
+
+# Dependencies & Virtual Environments
+node_modules/
+.pnp
+.pnp.js
+.venv/
+venv/
+ENV/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Next.js & Frontend Build Outputs
+frontend/.next/
+frontend/out/
+frontend/build/
+frontend/dist/
+frontend/.turbo/
+frontend/next-env.d.ts
+
+# Environment Variables & Secrets
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.env
+!*.env.example
+
+# Certificates & Private Keys
+*.pem
+*.crt
+*.key
+*.pfx
+*.p12
+secrets/
+
+# Database & Local Volumes
+*.db
+*.sqlite
+*.sqlite3
+postgres-data/
+pgdata/
+
+# Logs & Diagnostics
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+logs/
+
+# OS & IDE Files
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+*.swp
+*.swo
+*~
+
+# Coverage & Test Reports
+coverage/
+htmlcov/
+.coverage
+.coverage.*
+junit.xml
+
+# Build & Distribution
+dist/
+build/
